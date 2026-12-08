@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        color: #1D1D1F;
+        background-color: #FFFFFF;
+    }
+
+    body {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    select:not([multiple]) {
+        -webkit-appearance: menulist;
+        -moz-appearance: menulist;
+        appearance: auto;
+        background-image: none !important;
+        padding-right: 0.75rem !important;
+    }
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}

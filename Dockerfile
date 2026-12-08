@@ -50,6 +50,6 @@ RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
     && mkdir -p storage/app/public/products storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 
-EXPOSE 10000
+EXPOSE 3000
 
 CMD ["/usr/local/bin/entrypoint.sh"]

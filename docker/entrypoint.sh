@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-PORT_TO_USE="${PORT:-10000}"
+PORT_TO_USE="${PORT:-3000}"
 sed "s/__PORT__/${PORT_TO_USE}/g" /etc/nginx/http.d/default.conf.template > /etc/nginx/http.d/default.conf
 
 mkdir -p \

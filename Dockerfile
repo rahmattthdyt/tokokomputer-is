@@ -1,4 +1,17 @@
-FROM php:8.4-fpm-alpine AS base
+FROM composer:2 AS builder
+
+ENV NODE_OPTIONS="--max-old-space-size=384"
+
+RUN apk add --no-cache nodejs npm
+
+WORKDIR /app
+COPY . .
+
+RUN composer install --no-dev --optimize-autoloader --no-interaction --ignore-platform-reqs \
+    && npm ci \
+    && npm run build
+
+FROM php:8.4-fpm-alpine
 
 RUN apk add --no-cache \
         nginx \
@@ -17,28 +30,15 @@ RUN apk add --no-cache \
         oniguruma-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && for ext in pdo_mysql mbstring xml dom gd bcmath opcache; do \
-        php -m | grep -qiE "^(Zend )?${ext}$" || docker-php-ext-install -j"$(nproc)" "${ext}"; \
+        php -m | grep -qiE "^(Zend )?${ext}$" || docker-php-ext-install -j2 "${ext}"; \
     done \
     && apk del .build-deps
 
 WORKDIR /var/www/html
 
-FROM base AS builder
-
-RUN apk add --no-cache nodejs npm unzip git
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
-
 COPY . .
-
-RUN composer install --no-dev --optimize-autoloader --no-interaction \
-    && npm ci \
-    && npm run build
-
-FROM base AS runtime
-
-COPY . .
-COPY --from=builder /var/www/html/vendor ./vendor
-COPY --from=builder /var/www/html/public/build ./public/build
+COPY --from=builder /app/vendor ./vendor
+COPY --from=builder /app/public/build ./public/build
 
 COPY docker/nginx.conf.template /etc/nginx/http.d/default.conf.template
 COPY docker/php.ini /usr/local/etc/php/conf.d/99-production.ini
